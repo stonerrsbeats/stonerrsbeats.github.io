@@ -2095,6 +2095,7 @@ function togglePreview(beat){
     syncPlayUI();return;
   }
   state.playing=beat.id;state.paused=false;
+  recordEvent("play",null,beat);
   player.src=beatFile(beat);
   player.currentTime=0;
   var p=player.play();
@@ -2719,7 +2720,7 @@ function trackLink(beat,artist){
 function launchLink(beat,artist){
   return "stonerrs.com/beat/"+beat.slug+(artist?"?for="+encodeURIComponent(artist):"");
 }
-function recordEvent(){}
+function recordEvent(type,artist,beat){try{if(window.goatcounter&&goatcounter.count){goatcounter.count({path:"/"+type+"/"+(beat?beat.title:""),title:type+" "+(beat?beat.title:""),event:true});}}catch(e){}}
 function fmtListen(s){
   s=Math.round(s);
   if(s<60)return s+"s";
@@ -2924,5 +2925,6 @@ hero.addEventListener("focusout",function(){
 });
 })();
 </script>
+<script data-goatcounter="https://stonerrsbeats.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
