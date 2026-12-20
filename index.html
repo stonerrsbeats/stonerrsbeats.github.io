@@ -2140,9 +2140,6 @@ function filteredBeats(){
   });
   if(state.sort==="featured"){
     list.sort(function(a,b){return b.views-a.views;});
-    /* newest beat (first in BEATS) stays pinned on top of Most played */
-    var ni=list.indexOf(BEATS[0]);
-    if(ni>0){list.splice(ni,1);list.unshift(BEATS[0]);}
   }
   if(state.sort==="name")list.sort(function(a,b){return a.title.localeCompare(b.title);});
   if(state.sort==="short")list.sort(function(a,b){return a.dur-b.dur;});
