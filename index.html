@@ -1961,8 +1961,7 @@ function freeName(b){return "STONERRS - "+b.title+" (Free Download - Tagged).mp3
 /* YouTube thumbnail per beat: local copy first (always loads, phone too),
    then the live YouTube thumbnail, then the black+lime cover art behind it. */
 function thumbHTML(b){
-  return '<img class="thumb" src="assets/thumbs/'+b.id+'.jpg"'
-    +' data-yt="https://i.ytimg.com/vi/'+b.id+'/hqdefault.jpg"'
+  return '<img class="thumb" src="https://i.ytimg.com/vi/'+b.id+'/hqdefault.jpg"'
     +' alt="'+esc(b.title)+' — YouTube thumbnail" loading="lazy" decoding="async">';
 }
 function wireThumbs(root){
