@@ -2381,12 +2381,22 @@ function statusStepsHTML(){
     +'<span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement arrive within 2 hours after verification.</span></span></li>'
     +'</ol>';
 }
+function notifyOrder(file){
+  try{
+    var fd=new FormData();
+    fd.append("_subject","STONERRS order — payment screenshot uploaded");
+    fd.append("message","A buyer uploaded a payment screenshot on stonerrsbeats.github.io. Total: "+fmt(cartTotal())+". Verify payment, then deliver clean file + licence within 2 hours.");
+    fd.append("attachment",file,file.name);
+    fetch("https://formsubmit.co/xstonerrs@gmail.com",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});
+  }catch(e){}
+}
 function handleShotFile(file){
   if(!file)return;
   if(file.type.indexOf("image/")!==0){toast("That is not an image — please choose your payment screenshot.");return;}
   if(file.size>15*1048576){toast("Screenshot is too big — please choose an image under 15 MB.");return;}
   if(state.shot)URL.revokeObjectURL(state.shot.url);
   state.shot={url:URL.createObjectURL(file),name:file.name,size:file.size};
+  notifyOrder(file);
   renderDrawer();
   toast("Screenshot added — now submit it for verification.");
 }
