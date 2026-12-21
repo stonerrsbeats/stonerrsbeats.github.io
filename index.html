@@ -2230,8 +2230,9 @@ $("#beatList").addEventListener("click",function(e){
     renderBeats();
   }
   if(act==="share"){
-    var text="STONERRS — “"+beat.title+"” ("+beat.genre+" beat, "+fmtDur(beat.dur)+") · free tagged download, licences from "+fmt(priceOf(LICENCES[0]))+" · @stonerrs_";
-    if(navigator.share){navigator.share({title:"STONERRS — "+beat.title,text:text}).catch(function(){});}
+    var beatUrl="https://stonerrsbeats.github.io/#beat="+encodeURIComponent(beat.title);
+    var text="STONERRS — “"+beat.title+"” ("+beat.genre+" beat, "+fmtDur(beat.dur)+") · free tagged download, licences from "+fmt(priceOf(LICENCES[0]))+" · "+beatUrl;
+    if(navigator.share){navigator.share({title:"STONERRS — "+beat.title,text:text,url:beatUrl}).catch(function(){});}
     else if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(function(){toast("Share text copied — paste it anywhere.");},
         function(){toast(text);});
@@ -2689,7 +2690,9 @@ function applyCurrency(){
     ?"Checkout shows a UPI QR. Pay, then send your payment screenshot to @stonerrs_ on Instagram — no account needed."
     :"Checkout shows Binance Pay. Pay the USD amount, then send your payment screenshot to @stonerrs_ on Instagram — no account needed.";
   $("#mixPrice").innerHTML=fmtHTML(mixPrice());
-  renderMarquee();renderLicences();renderBeats();
+  renderMarquee();renderLicences();
+  (function(){var m=location.hash.match(/#beat=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);state.search=q;var si=$("#search");if(si)si.value=q;if(typeof showView==="function")showView("beats");}})();
+  renderBeats();
   if(landingBeat){renderLanding();syncPlayUI();}
   if($("#drawer").classList.contains("open"))renderDrawer();
 }
