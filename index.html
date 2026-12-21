@@ -2695,7 +2695,7 @@ function applyCurrency(){
     :"Checkout shows Binance Pay. Pay the USD amount, then send your payment screenshot to @stonerrs_ on Instagram — no account needed.";
   $("#mixPrice").innerHTML=fmtHTML(mixPrice());
   renderMarquee();renderLicences();
-  (function(){var m=location.hash.match(/#beat=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);state.search=q;var si=$("#search");if(si)si.value=q;if(typeof showView==="function")showView("beats");}})();
+  (function(){var m=location.hash.match(/#beat=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);state.search=q;var si=$("#search");if(si)si.value=q;if(typeof showView==="function")showView("beats");try{history.replaceState(null,"","#beats");}catch(e){}}})();
   renderBeats();
   if(landingBeat){renderLanding();syncPlayUI();}
   if($("#drawer").classList.contains("open"))renderDrawer();
