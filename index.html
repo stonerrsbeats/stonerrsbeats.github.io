@@ -1186,7 +1186,7 @@ li.current .st-txt b{color:var(--lime)}
 .cur-toggle{display:flex;align-items:center;border:1px solid var(--line2);border-radius:999px;
   background:var(--panel);padding:3px;gap:2px;flex:none}
 .cur-toggle button{border:0;background:transparent;color:var(--muted);font-weight:800;
-  font-size:15px;min-height:36px;min-width:38px;padding:0 10px;border-radius:999px;transition:.22s;line-height:1}
+  font-size:15px;min-height:42px;min-width:64px;padding:0 14px;white-space:nowrap;border-radius:999px;transition:.22s;line-height:1}
 .cur-toggle button:hover{color:var(--ink)}
 .cur-toggle button.on{background:var(--lime);color:var(--lime-ink);box-shadow:0 4px 14px rgba(198,255,0,.3)}
 .cart-btn svg{width:17px;height:17px;flex:none}
@@ -1563,8 +1563,8 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
       <a href="#contact" data-nav="contact">Contact</a>
     </nav>
     <div class="cur-toggle" role="group" aria-label="Currency">
-      <button type="button" id="curINR" aria-pressed="true" aria-label="Prices in Indian rupees">₹</button>
-      <button type="button" id="curUSD" aria-pressed="false" aria-label="Prices in US dollars">$</button>
+      <button type="button" id="curINR" aria-pressed="true" aria-label="Prices in Indian rupees">₹ INR</button>
+      <button type="button" id="curUSD" aria-pressed="false" aria-label="Prices in US dollars">$ USD</button>
     </div>
     <button class="cart-btn" id="cartOpen" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l-1.2 11a2 2 0 0 1-2 1.8H8.7a2 2 0 0 1-2-1.8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><span class="cart-word">Cart</span> <span class="cart-count" id="cartCount">0</span></button>
   </div>
