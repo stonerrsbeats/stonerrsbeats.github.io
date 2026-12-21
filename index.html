@@ -2705,7 +2705,6 @@ function setCurrency(cur){
   state.currency=cur;
   applyCurrency();
   if(currentView==="home")countUpStats();
-  toast(isINR()?"Prices now in ₹ — UPI at checkout":"Prices now in $ — Binance Pay at checkout");
 }
 $("#curINR").addEventListener("click",function(){setCurrency("INR");});
 $("#curUSD").addEventListener("click",function(){setCurrency("USD");});
