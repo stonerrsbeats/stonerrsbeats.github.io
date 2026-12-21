@@ -1891,7 +1891,7 @@ var BEATS=[{"id":"a31jwIjNsC8","title":"CONCRETE POETRY","note":"Old School Boom
 var GENRES=["All","Boom Bap","Trap","Drill","Melodic","Desi","R&B","West Coast"];
 var state={genre:"All",search:"",sort:"featured",limit:24,paused:false,
   lic:{},saved:{},cart:[],mixAddon:false,mixOnly:false,playing:null,checkout:false,
-  stage:"pay",shot:null,shotFile:null,contact:"",order:null,currency:detectCurrency()};
+  stage:"pay",shot:null,shotFile:null,contact:"",legalName:"",order:null,orderCode:"",orderStatus:null,currency:detectCurrency()};
 /* India (Asia/Kolkata timezone, or en-IN locale) sees ₹ + UPI; everywhere
    else sees $ + Binance Pay. Demo stand-in for IP detection on the real
    site — the ₹/$ toggle in the header overrides it for testing. */
@@ -2381,6 +2381,51 @@ function statusStepsHTML(){
     +'<span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement arrive within 2 hours after verification.</span></span></li>'
     +'</ol>';
 }
+
+/* ---------- STONERRS order system (Supabase) ---------- */
+var SUPABASE_URL="https://sfbkovquuucaoesagiap.supabase.co";
+var SUPABASE_ANON_KEY="sb_publishable_iMgocfi5ECoFcmJXE-zy-Q_x1xuIvNR"; /* publishable/anon key only — never service_role */
+function sbHeaders(extra){var h={"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY};
+  for(var k in (extra||{}))h[k]=extra[k];return h;}
+function orderItems(){return state.cart.map(function(i){var b=beatById(i.beat);
+  return {beat_id:b.id,beat_title:b.title,licence:licById(i.lic).name};});}
+function submitOrder(){
+  if(SUPABASE_ANON_KEY.indexOf("__")===0){notifyOrder();return Promise.resolve(null);}
+  var code=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"")+Math.random().toString(16).slice(2)+Date.now().toString(16);
+  var ext=(state.shotFile.name.split(".").pop()||"jpg").toLowerCase();
+  var shotPath=code+"/screenshot."+ext;
+  var items=orderItems();
+  return fetch(SUPABASE_URL+"/storage/v1/object/screenshots/"+shotPath,{
+      method:"POST",headers:sbHeaders({"Content-Type":state.shotFile.type||"image/jpeg"}),body:state.shotFile})
+    .then(function(r){if(!r.ok)throw new Error("screenshot upload "+r.status);})
+    .then(function(){return fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",
+      headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=minimal"}),
+      body:JSON.stringify({code:code,legal_name:state.legalName,contact:state.contact,
+        beat_id:items.length?items[0].beat_id:null,
+        beat_title:items.length?items.map(function(i){return i.beat_title;}).join(", "):"Mixing & mastering",
+        licence:items.length?items[0].licence:"Mixing & mastering",items:items,
+        total:cartTotal(),currency:state.currency,screenshot_path:shotPath,status:"pending"})});})
+    .then(function(r){if(!r.ok)throw new Error("order insert "+r.status);
+      state.orderCode=code;notifyOrder();return code;});
+}
+function fetchOrderStatus(code){
+  if(SUPABASE_ANON_KEY.indexOf("__")===0)return Promise.resolve(null);
+  return fetch(SUPABASE_URL+"/rest/v1/rpc/get_order",{method:"POST",
+    headers:sbHeaders({"Content-Type":"application/json"}),body:JSON.stringify({p_code:code})})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(rows){return rows&&rows.length?rows[0]:null;}).catch(function(){return null;});
+}
+function orderLinkHTML(){
+  if(!state.orderCode)return "";
+  var link="https://stonerrsbeats.github.io/#order="+state.orderCode;
+  var st=state.orderStatus;
+  var dl=(st&&st.status==="unlocked")
+    ?'<p style="margin-top:14px"><a class="btn btn-lime" href="'+esc(st.beat_download_url)+'">Download beat file</a> '
+     +'<a class="btn btn-ghost" href="'+esc(st.licence_download_url)+'">Download licence PDF</a></p>'
+    :'<p class="co-sec-sub">Status: <b>payment verifying</b> — this page unlocks your downloads after verification. Keep your order link safe.</p>';
+  return '<div class="co-sec"><h4>Your order link</h4><p class="co-sec-sub" style="word-break:break-all">'
+    +esc(link)+'</p>'+dl+'</div>';
+}
 function notifyOrder(){
   try{
     var file=state.shotFile; if(!file)return;
@@ -2419,7 +2464,7 @@ function renderCheckout(body,foot){
       +'<div class="verify-ring">'+ICONS.lock+'</div>'
       +'<h4 class="verify-title">Payment is being <span class="serif-i">verified</span></h4>'
       +'<p class="verify-msg">Screenshot received — payment is verified manually, and <b class="lime-b">within 2 hours</b> your clean beat file and licence agreement are delivered to the contact you gave.</p>'
-      +shotChipHTML()+'</div>'
+      +shotChipHTML()+orderLinkHTML()+'</div>'
       +statusStepsHTML()
       +'<div class="co-sec"><div class="co-sec-head"><span class="co-num" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>'
       +'<h4>Your <span class="serif-i">downloads</span></h4></div>'
@@ -2472,6 +2517,9 @@ function renderCheckout(body,foot){
     +'<p class="co-sec-sub">Upload the screenshot here and submit — we get notified instantly with your order. <b>No screenshot, no verification.</b></p>'
     +'<input type="file" id="shotInput" accept="image/*" aria-label="Upload payment screenshot" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden">'
     +uploadHTML
+    +'<label for="legalName" style="display:block;margin-top:16px;font-weight:700">Your legal name (for the licence)</label>'
+    +'<p class="co-sec-sub" style="margin:4px 0 0">The licence PDF will be made in this exact name.</p>'
+    +'<input id="legalName" type="text" autocomplete="name" placeholder="Full legal name" value="'+esc(state.legalName)+'" style="width:100%;box-sizing:border-box;margin-top:10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit">'
     +'<label for="buyerContact" style="display:block;margin-top:16px;font-weight:700">Your Instagram username or email</label>'
     +'<p class="co-sec-sub" style="margin:4px 0 0">So we can send your clean beat file + licence after verification.</p>'
     +'<input id="buyerContact" type="text" autocomplete="email" placeholder="@yourusername or you@email.com" value="'+esc(state.contact)+'" style="width:100%;box-sizing:border-box;margin-top:10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit">'
@@ -2505,6 +2553,8 @@ function renderCheckout(body,foot){
   });
   var input=$("#shotInput");
   input.addEventListener("change",function(){handleShotFile(input.files&&input.files[0]);});
+  var nameInput=$("#legalName");
+  if(nameInput)nameInput.addEventListener("input",function(){state.legalName=nameInput.value.trim();});
   var contactInput=$("#buyerContact");
   if(contactInput)contactInput.addEventListener("input",function(){state.contact=contactInput.value.trim();});
   var box=$("#uploadBox");
@@ -2528,15 +2578,29 @@ function renderCheckout(body,foot){
   $("#submitShot").addEventListener("click",function(){
     if(!state.shot){toast("Please upload your payment screenshot first.");return;}
     var ci=$("#buyerContact"); if(ci)state.contact=ci.value.trim();
+    var ni=$("#legalName"); if(ni)state.legalName=ni.value.trim();
+    if(state.legalName.length<2){toast("Please add your legal name for the licence.");if(ni)ni.focus();return;}
     if(state.contact.length<3){toast("Please add your Instagram username or email so we can send your files.");if(ci)ci.focus();return;}
-    notifyOrder();
-    state.order={items:state.cart.map(function(i){return {beat:i.beat,lic:i.lic};}),
-      mix:state.mixAddon||state.mixOnly,total:cartTotal(),at:new Date(),currency:state.currency};
-    state.stage="verifying";renderDrawer();
-    $("#drawerBody").scrollTop=0;
-    toast("Screenshot submitted — payment verification has started.");
+    var btn=this;btn.disabled=true;btn.textContent="Submitting…";
+    submitOrder().then(function(){
+      state.order={items:state.cart.map(function(i){return {beat:i.beat,lic:i.lic};}),
+        mix:state.mixAddon||state.mixOnly,total:cartTotal(),at:new Date(),currency:state.currency};
+      state.stage="verifying";renderDrawer();
+      $("#drawerBody").scrollTop=0;
+      toast("Screenshot submitted — payment verification has started.");
+      pollOrder();
+    }).catch(function(){btn.disabled=false;btn.textContent="Submit screenshot for verification";
+      toast("Could not submit — please check your connection and try again, or message @stonerrs_.");});
   });
   $("#backBtn").addEventListener("click",function(){state.checkout=false;renderDrawer();});
+}
+
+function pollOrder(){
+  if(!state.orderCode)return;
+  fetchOrderStatus(state.orderCode).then(function(st){
+    if(st){state.orderStatus=st;if(state.stage==="verifying")renderDrawer();}
+    if(!st||st.status!=="unlocked")setTimeout(pollOrder,15000);
+  });
 }
 function renderDrawer(){
   var body=$("#drawerBody"),foot=$("#drawerFoot");
@@ -2722,7 +2786,11 @@ function applyCurrency(){
     :"Checkout shows Binance Pay. Pay the USD amount, then upload your payment screenshot right here — no account needed.";
   $("#mixPrice").innerHTML=fmtHTML(mixPrice());
   renderMarquee();renderLicences();
-  (function(){var m=location.hash.match(/#beat=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);state.search=q;var si=$("#search");if(si)si.value=q;if(typeof showView==="function")showView("beats");try{history.replaceState(null,"","#beats");}catch(e){}}})();
+  (function(){var om=location.hash.match(/#order=([A-Za-z0-9]+)/);
+    if(om){state.orderCode=om[1];state.checkout=true;state.stage="verifying";
+      state.order={items:[],mix:false,total:0,at:new Date(),currency:state.currency};
+      setTimeout(function(){if(typeof openDrawer==="function")openDrawer(true);pollOrder();},50);}
+    var m=location.hash.match(/#beat=([^&]+)/);if(m){var q=decodeURIComponent(m[1]);state.search=q;var si=$("#search");if(si)si.value=q;if(typeof showView==="function")showView("beats");try{history.replaceState(null,"","#beats");}catch(e){}}})();
   renderBeats();
   if(landingBeat){renderLanding();syncPlayUI();}
   if($("#drawer").classList.contains("open"))renderDrawer();
