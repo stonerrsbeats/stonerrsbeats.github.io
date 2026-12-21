@@ -2341,8 +2341,24 @@ function orderData(){
   if(state.order)return state.order;
   return {items:state.cart,mix:state.mixAddon||state.mixOnly,total:cartTotal(),at:null,currency:state.currency};
 }
+function isUnlocked(){return !!(state.orderStatus&&state.orderStatus.status==="unlocked");}
 function downloadsHTML(){
   var o=orderData(),cards="";
+  if(isUnlocked()){
+    var st=state.orderStatus;
+    var titles=o.items.length?o.items.map(function(i){return "“"+beatById(i.beat).title+"”";}).join(", "):"“"+esc(st.beat_title||"Your beat")+"”";
+    var lic=o.items.length?o.items.map(function(i){return licById(i.lic).name;}).join(", "):esc(st.licence||"");
+    var pillU='<span class="lock-pill">Unlocked</span>';
+    cards+='<div class="dl-card unlocked"><div class="dl-top">'
+      +'<span class="dl-ico" aria-hidden="true">'+ICONS.check+'</span>'
+      +'<div class="dl-txt"><h5>Beat File</h5><p>'+titles+'<br>Clean, untagged file — ready to download.</p></div>'+pillU+'</div>'
+      +'<a class="dl-btn" href="'+esc(st.beat_download_url)+'">Download beat file</a></div>';
+    cards+='<div class="dl-card unlocked"><div class="dl-top">'
+      +'<span class="dl-ico" aria-hidden="true">'+ICONS.check+'</span>'
+      +'<div class="dl-txt"><h5>Licence Agreement</h5><p>'+titles+" · "+lic+' licence<br>Your licence PDF — ready to download.</p></div>'+pillU+'</div>'
+      +'<a class="dl-btn" href="'+esc(st.licence_download_url)+'">Download licence PDF</a></div>';
+    return '<div class="dl-list">'+cards+'</div>';
+  }
   var pill='<span class="lock-pill">'+ICONS.lock+'Locked</span>';
   if(o.items.length){
     var titles=o.items.map(function(i){return "“"+beatById(i.beat).title+"”";}).join(", ");
@@ -2372,6 +2388,16 @@ function downloadsHTML(){
   return '<div class="dl-list">'+cards+'</div>';
 }
 function statusStepsHTML(){
+  if(isUnlocked()){
+    return '<ol class="status-steps">'
+      +'<li class="done"><span class="st-dot">'+ICONS.check+'</span>'
+      +'<span class="st-txt"><b>Screenshot received</b><span>We have your screenshot and order details.</span></span></li>'
+      +'<li class="done"><span class="st-dot">'+ICONS.check+'</span>'
+      +'<span class="st-txt"><b>Payment verified</b><span>Your payment has been verified.</span></span></li>'
+      +'<li class="done"><span class="st-dot">'+ICONS.check+'</span>'
+      +'<span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement are ready below.</span></span></li>'
+      +'</ol>';
+  }
   return '<ol class="status-steps">'
     +'<li class="done"><span class="st-dot">'+ICONS.check+'</span>'
     +'<span class="st-txt"><b>Screenshot received</b><span>We have your screenshot and order details.</span></span></li>'
@@ -2420,8 +2446,7 @@ function orderLinkHTML(){
   var link="https://stonerrsbeats.github.io/#order="+state.orderCode;
   var st=state.orderStatus;
   var dl=(st&&st.status==="unlocked")
-    ?'<p style="margin-top:14px"><a class="btn btn-lime" href="'+esc(st.beat_download_url)+'">Download beat file</a> '
-     +'<a class="btn btn-ghost" href="'+esc(st.licence_download_url)+'">Download licence PDF</a></p>'
+    ?'<p class="co-sec-sub">Status: <b>order complete</b> — your downloads are unlocked below.</p>'
     :'<p class="co-sec-sub">Status: <b>payment verifying</b> — this page unlocks your downloads after verification. Keep your order link safe.</p>';
   return '<div class="co-sec"><h4>Your order link</h4><p class="co-sec-sub" style="word-break:break-all">'
     +esc(link)+'</p>'+dl+'</div>';
@@ -2460,20 +2485,25 @@ function shotChipHTML(){
 }
 function renderCheckout(body,foot){
   if(state.stage==="verifying"){
+    var un=isUnlocked();
     body.innerHTML='<div class="verify-hero" role="status" aria-live="polite">'
-      +'<div class="verify-ring">'+ICONS.lock+'</div>'
-      +'<h4 class="verify-title">Payment is being <span class="serif-i">verified</span></h4>'
-      +'<p class="verify-msg">Screenshot received — payment is verified manually, and <b class="lime-b">within 2 hours</b> your clean beat file and licence agreement are delivered to the contact you gave.</p>'
+      +'<div class="verify-ring">'+(un?ICONS.check:ICONS.lock)+'</div>'
+      +(un?'<h4 class="verify-title">Order <span class="serif-i">complete</span></h4>'
+          +'<p class="verify-msg">Payment verified — your clean beat file and licence agreement are <b class="lime-b">unlocked</b> below.</p>'
+        :'<h4 class="verify-title">Payment is being <span class="serif-i">verified</span></h4>'
+          +'<p class="verify-msg">Screenshot received — payment is verified manually, and <b class="lime-b">within 2 hours</b> your clean beat file and licence agreement are delivered to the contact you gave.</p>')
       +shotChipHTML()+orderLinkHTML()+'</div>'
       +statusStepsHTML()
-      +'<div class="co-sec"><div class="co-sec-head"><span class="co-num" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>'
+      +'<div class="co-sec"><div class="co-sec-head"><span class="co-num" aria-hidden="true">'+(un?ICONS.check:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>')+'</span>'
       +'<h4>Your <span class="serif-i">downloads</span></h4></div>'
-      +'<p class="co-sec-sub">Locked while payment is being verified. Your files are delivered <b>within 2 hours</b> after verification.</p>'
+      +(un?'<p class="co-sec-sub">Unlocked — download your files now.</p>'
+          :'<p class="co-sec-sub">Locked while payment is being verified. Your files are delivered <b>within 2 hours</b> after verification.</p>')
       +downloadsHTML()+'</div>'
-      +'<button class="remove-btn" id="reuploadBtn" style="display:block;margin:18px auto 0">← Upload a different screenshot</button>';
+      +(un?'':'<button class="remove-btn" id="reuploadBtn" style="display:block;margin:18px auto 0">← Upload a different screenshot</button>');
     foot.innerHTML='<a class="btn btn-lime" href="https://www.instagram.com/stonerrs_/" target="_blank" rel="noopener">Message us on Instagram</a>'
-      +'<p class="fine-note">Verification is manual. Your clean beat file and licence agreement are delivered to your contact within 2 hours after payment is verified. Need help? Message @stonerrs_ on Instagram.</p>';
-    $("#reuploadBtn").addEventListener("click",function(){state.stage="pay";renderDrawer();});
+      +(un?'<p class="fine-note">Thank you for your order. Keep your order link safe — your downloads stay available there. Need help? Message @stonerrs_ on Instagram.</p>'
+          :'<p class="fine-note">Verification is manual. Your clean beat file and licence agreement are delivered to your contact within 2 hours after payment is verified. Need help? Message @stonerrs_ on Instagram.</p>');
+    var rb=$("#reuploadBtn");if(rb)rb.addEventListener("click",function(){state.stage="pay";renderDrawer();});
     return;
   }
   /* stage: pay */
@@ -2605,7 +2635,7 @@ function pollOrder(){
 function renderDrawer(){
   var body=$("#drawerBody"),foot=$("#drawerFoot");
   $("#drawerTitle").textContent=!state.checkout?"Your cart"
-    :state.stage==="verifying"?"Payment verification"
+    :state.stage==="verifying"?(isUnlocked()?"Order complete":"Payment verification")
     :"Checkout";
   if(state.checkout){renderCheckout(body,foot);return;}
   if(!state.cart.length&&!state.mixOnly){
