@@ -1556,6 +1556,25 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
   .prev-disc::after{inset:25px}
   .prev-work .btn{width:100%}
 }
+
+/* proof strip + bundle + email capture */
+.proof-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(198,255,0,.10),rgba(198,255,0,.02));padding:18px 0}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.proof-item{border:1px solid rgba(198,255,0,.35);background:rgba(5,5,5,.45);border-radius:14px;padding:14px 16px}
+.proof-item b{display:block;color:var(--lime);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.proof-item span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.bundle-banner{border:1px solid rgba(198,255,0,.55);background:rgba(198,255,0,.08);border-radius:16px;padding:16px 18px;margin:18px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bundle-banner b{color:var(--lime);font-size:18px}.bundle-banner span{color:var(--muted);font-size:14px;line-height:1.5}
+.bundle-pill{background:var(--lime);color:var(--lime-ink);font-weight:900;border-radius:999px;padding:8px 13px;font-size:13px;white-space:nowrap}
+.row.discount span,.row.discount b{color:var(--lime)}
+.email-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.email-modal.open{display:flex}
+.email-card{width:min(460px,100%);background:#101012;border:1px solid rgba(198,255,0,.45);border-radius:20px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.email-card h3{margin:0 0 8px;font-size:24px}.email-card p{color:var(--muted);line-height:1.55;margin:0 0 16px}
+.email-card input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.email-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.email-actions .btn{flex:1}
+.email-skip{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:10px}
+@media(max-width:760px){.proof-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1654,6 +1673,12 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+  <section class="proof-strip" aria-label="Recent STONERRS sales and proof"><div class="wrap proof-grid">
+    <div class="proof-item"><b>Sold Exclusively</b><span>“MIND GARDEN” — collaboration with Shamann &amp; 30ml. Licence no longer available.</span></div>
+    <div class="proof-item"><b>Licence Sold</b><span>“STREETS TALK” — Basic licence sold. Clean file + licence agreement delivered.</span></div>
+    <div class="proof-item"><b>137K+ Plays</b><span>“STREETS TALK” on YouTube — the STONERRS catalogue is already being heard.</span></div>
+    <div class="proof-item"><b>Buy 2, Get 1 Free</b><span>Add any 3 non-exclusive licences to cart — the lowest-priced licence is free.</span></div>
+  </div></section>
 
   <nav class="explore wrap" aria-label="Explore STONERRS">
     <a href="#beats"><span class="no">02 · STORE</span><span class="name">Beats</span><span class="sub">113 real beats — press play, free tagged download on every beat.</span><span class="go">Open Beat Store →</span></a>
@@ -1675,6 +1700,7 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
       <p class="sec-note">All 113 beats from the STONERRS YouTube channel. Press play to preview — the preview and the <b>Free Download</b> MP3 carry the “STONERRS on the beat” producer tag. Buy a licence and you get the <b>clean, untagged</b> file.</p>
     </div>
 
+    <div class="bundle-banner"><div><b>Buy 2, Get 1 Free</b><br><span>Add any 3 beats with non-exclusive licences — the lowest-priced licence is automatically free at checkout. Perfect for an EP.</span></div><span class="bundle-pill">Bundle offer</span></div>
     <div class="controls">
       <div class="chips" id="genreChips" role="group" aria-label="Filter by genre"></div>
       <div class="control-row">
@@ -1887,6 +1913,15 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
 </aside>
 
 <div id="blobWipe" aria-hidden="true"><span>STONERRS</span></div>
+<div class="email-modal" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailTitle">
+  <div class="email-card">
+    <h3 id="emailTitle">Get your free beat</h3>
+    <p>Enter your email and we will start the tagged MP3 download. We will also send new beat drops and licence offers — no spam.</p>
+    <input id="leadEmail" type="email" autocomplete="email" placeholder="you@email.com" aria-label="Email address">
+    <div class="email-actions"><button class="btn btn-lime" id="leadSubmit" type="button">Download free beat</button></div>
+    <button class="email-skip" id="leadSkip" type="button">Continue without email</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2295,11 +2330,17 @@ $("#licGrid").addEventListener("click",function(e){
 });
 
 /* ---------- cart / checkout ---------- */
-function cartTotal(){
+function bundleDiscount(){
+  var prices=state.cart.filter(function(i){return i.lic!=="exclusive";})
+    .map(function(i){return priceOf(licById(i.lic));}).sort(function(a,b){return b-a;});
+  var d=0;for(var i=2;i<prices.length;i+=3)d+=prices[i];return d;
+}
+function cartSubtotal(){
   var t=state.cart.reduce(function(s,i){return s+priceOf(licById(i.lic));},0);
   if(state.mixAddon||state.mixOnly)t+=mixPrice();
   return t;
 }
+function cartTotal(){return Math.max(0,cartSubtotal()-bundleDiscount());}
 function syncCartCount(){
   var el=$("#cartCount");
   el.textContent=state.cart.length+((state.mixAddon||state.mixOnly)?1:0);
@@ -2440,7 +2481,7 @@ var SUPABASE_ANON_KEY="sb_publishable_iMgocfi5ECoFcmJXE-zy-Q_x1xuIvNR"; /* publi
 function sbHeaders(extra){var h={"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY};
   for(var k in (extra||{}))h[k]=extra[k];return h;}
 function orderItems(){return state.cart.map(function(i){var b=beatById(i.beat);
-  return {beat_id:b.id,beat_title:b.title,licence:licById(i.lic).name};});}
+  return {beat_id:b.id,beat_title:b.title,licence:licById(i.lic).name,price:priceOf(licById(i.lic)),currency:state.currency};});}
 function submitOrder(){
   if(SUPABASE_ANON_KEY.indexOf("__")===0){notifyOrder();return Promise.resolve(null);}
   var code=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"")+Math.random().toString(16).slice(2)+Date.now().toString(16);
@@ -2483,6 +2524,7 @@ function notifyOrder(){
     var lines=state.cart.map(function(i){
       return beatById(i.beat).title+" — "+licById(i.lic).name+" licence";
     });
+    if(bundleDiscount())lines.push("Buy 2, Get 1 Free bundle discount: -"+fmt(bundleDiscount()));
     if(state.mixAddon||state.mixOnly)lines.push("Mixing & mastering service");
     var fd=new FormData();
     fd.append("_subject","STONERRS order — "+(lines[0]||"mixing/mastering")+" — "+fmt(cartTotal()));
@@ -2537,8 +2579,13 @@ function renderCheckout(body,foot){
     var b=beatById(i.beat),l=licById(i.lic);
     return '<div class="row"><span>“'+b.title+'” · '+l.name+' licence</span><b>'+fmt(priceOf(l))+'</b></div>';
   }).join("");
+  if(bundleDiscount())lines+='<div class="row discount"><span>Buy 2, Get 1 Free bundle</span><b>−'+fmt(bundleDiscount())+'</b></div>';
   if(state.mixAddon||state.mixOnly)
     lines+='<div class="row"><span>Mixing &amp; mastering</span><b>'+fmt(mixPrice())+'</b></div>';
+  if(state.cart.length&&!state.mixOnly)
+    lines+='<label class="addon" style="margin-top:14px"><input type="checkbox" id="mixCheckCheckout"'+(state.mixAddon?" checked":"")+'>'
+      +'<span style="margin:0"><b>Add mixing &amp; mastering</b><span>One song · radio-ready finish. Send your vocals after checkout.</span></span>'
+      +'<span class="amt">+'+fmt(mixPrice())+'</span></label>';
   var uploadHTML=state.shot
     ?'<div class="shot-preview"><img src="'+state.shot.url+'" alt="Your payment screenshot preview">'
      +'<div class="shot-meta"><span class="ok">'+ICONS.check+'</span>'
@@ -2590,6 +2637,12 @@ function renderCheckout(body,foot){
       ?'<p class="fine-note">Pay to the UPI ID above, then send your screenshot for verification — your files are delivered after payment is verified.</p>'
       :'<p class="fine-note">Pay via Binance Pay, then send your screenshot for verification — your files are delivered after payment is verified.</p>')
     +'<button class="remove-btn" id="backBtn" style="display:block;margin:6px auto 0">← Back to cart</button>';
+  var mcc=$("#mixCheckCheckout");
+  if(mcc)mcc.addEventListener("change",function(){
+    var ln=$("#legalName"),bc=$("#buyerContact");
+    if(ln)state.legalName=ln.value;if(bc)state.contact=bc.value;
+    state.mixAddon=mcc.checked;syncCartCount();renderDrawer();
+  });
   var copyBtn=$("#copyUpi");
   if(copyBtn)copyBtn.addEventListener("click",function(){
     var id="8580636775@fam";
@@ -2691,7 +2744,9 @@ function renderDrawer(){
       +'<span class="amt">+'+fmt(mixPrice())+'</span></label>'
     :"";
   body.innerHTML=items+addon
-    +'<div class="totals"><div class="row"><span>Subtotal</span><b>'+fmt(cartTotal())+'</b></div>'
+    +'<div class="totals"><div class="row"><span>Subtotal</span><b>'+fmt(cartSubtotal())+'</b></div>'
+    +(bundleDiscount()?'<div class="row discount"><span>Buy 2, Get 1 Free bundle</span><b>−'+fmt(bundleDiscount())+'</b></div>':"")
+    +(!bundleDiscount()&&state.cart.filter(function(i){return i.lic!=="exclusive";}).length===2?'<div class="row discount"><span>Add 1 more non-exclusive beat</span><b>3rd licence free</b></div>':"")
     +'<div class="row"><span>Delivery</span><span>Delivered within 2 hours after payment verification</span></div>'
     +'<div class="row grand"><span>Total</span><b>'+fmt(cartTotal())+'</b></div></div>';
   foot.innerHTML='<button class="btn btn-lime" id="checkoutBtn">Checkout · '+fmt(cartTotal())+'</button>'
@@ -3092,6 +3147,46 @@ hero.addEventListener("focusout",function(){
 });
 })();
 </script>
-<script data-goatcounter="https://stonerrsbeats.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://stonerrsbeats.goatcounter.com/count" async src="//gc.zgo.at/count.js">
+/* ---------- free-download email capture ---------- */
+(function(){
+  var pending=null;
+  function openModal(link){pending=link;var m=$("#emailModal");if(m){m.classList.add("open");var i=$("#leadEmail");if(i)setTimeout(function(){i.focus();},50);}}
+  function closeModal(){var m=$("#emailModal");if(m)m.classList.remove("open");}
+  function startDownload(){
+    if(!pending)return;var a=document.createElement("a");
+    a.href=pending.href;a.download=pending.getAttribute("download")||"";document.body.appendChild(a);a.click();a.remove();
+    recordEvent("download",null,null);toast("Free tagged MP3 download started.");
+    pending=null;closeModal();
+  }
+  function saveLead(email){
+    try{localStorage.setItem("stonerrs_lead_email",email);}catch(e){}
+    try{
+      fetch(SUPABASE_URL+"/rest/v1/leads",{method:"POST",headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=minimal"}),
+        body:JSON.stringify({email:email,beat_title:pending?pending.getAttribute("download"):"",source:"free_download"})}).catch(function(){});
+    }catch(e){}
+    try{
+      var fd=new FormData();fd.append("_subject","STONERRS free download lead");fd.append("email",email);
+      fd.append("beat",pending?pending.getAttribute("download"):"");fd.append("message","Free download email capture from stonerrsbeats.github.io");
+      fetch("https://formsubmit.co/xstonerrs@gmail.com",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});
+    }catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest(".free-btn");if(!a)return;
+    var saved="";try{saved=localStorage.getItem("stonerrs_lead_email")||"";}catch(err){}
+    if(saved)return; /* already captured once — download directly */
+    e.preventDefault();e.stopPropagation();openModal(a);
+  },true);
+  var sub=$("#leadSubmit"),skip=$("#leadSkip"),inp=$("#leadEmail"),modal=$("#emailModal");
+  if(sub)sub.addEventListener("click",function(){
+    var email=(inp.value||"").trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Please enter a valid email address.");inp.focus();return;}
+    saveLead(email);startDownload();
+  });
+  if(inp)inp.addEventListener("keydown",function(e){if(e.key==="Enter")sub.click();});
+  if(skip)skip.addEventListener("click",startDownload);
+  if(modal)modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
+})();
+</script>
 </body>
 </html>
