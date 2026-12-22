@@ -1606,6 +1606,36 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
 .free-pack-downloads a:hover{border-color:var(--lime);background:rgba(198,255,0,.07)}
 .free-pack-downloads a span:last-child{color:var(--lime);white-space:nowrap}
 @media(max-width:820px){.free-pack-box{grid-template-columns:1fr}}
+
+/* ---------- FAQ ---------- */
+.faq-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:840px){.faq-list{grid-template-columns:1fr}}
+.faq-item{border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel),var(--bg2));overflow:hidden;transition:border-color .25s}
+.faq-item:hover{border-color:var(--line2)}
+.faq-item[open]{border-color:rgba(198,255,0,.55)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;
+  padding:20px 22px;font-weight:800;font-size:16px;line-height:1.4;min-height:64px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary .faq-no{font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;
+  letter-spacing:.12em;color:var(--lime);flex:none}
+.faq-item summary .faq-q{flex:1}
+.faq-item summary .faq-icon{flex:none;width:30px;height:30px;border:1px solid var(--line2);
+  border-radius:50%;display:grid;place-items:center;color:var(--lime);font-size:18px;font-weight:400;
+  line-height:1;transition:transform .3s,border-color .25s}
+.faq-item[open] summary .faq-icon{transform:rotate(45deg);border-color:var(--lime)}
+.faq-item .faq-a{padding:0 22px 22px 22px;color:var(--muted);font-size:14.5px;line-height:1.7}
+.faq-item .faq-a p{margin:0}
+.faq-item .faq-a p + p{margin-top:10px}
+.faq-item .faq-a b{color:var(--ink)}
+.faq-item .faq-a .lime-b{color:var(--lime)}
+.faq-item .faq-a ul{margin:10px 0 0;padding-left:18px}
+.faq-item .faq-a li{margin-top:6px}
+.faq-item .faq-a a{color:var(--lime);font-weight:700;text-decoration:none}
+.faq-item .faq-a a:hover{text-decoration:underline}
+.faq-foot{color:var(--faint);font-size:13.5px;line-height:1.65;margin-top:20px}
+.faq-foot a{color:var(--lime);font-weight:700;text-decoration:none}
+.faq-foot a:hover{text-decoration:underline}
 </style>
 <link rel="canonical" href="https://stonerrsbeats.github.io/">
 <meta name="robots" content="index,follow">
@@ -1829,6 +1859,91 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
       <div class="step reveal d2"><div class="n">3</div><h3>Pay &amp; send screenshot</h3><p id="stepPay">Checkout shows a UPI QR. Pay, then upload your payment screenshot right here — no account needed.</p></div>
       <div class="step reveal d3"><div class="n">4</div><h3>Files delivered</h3><p>Payment is verified manually. Within 2 hours, your clean beat file and licence agreement are delivered to you.</p></div>
     </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="wrap" aria-label="Frequently asked questions">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">Pricing · FAQ</p>
+        <h2>Questions, <span class="lime">answered</span></h2>
+      </div>
+      <p class="sec-note">Licences, free use, payment and delivery — in plain words, before you buy.</p>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary><span class="faq-no">Q1</span><span class="faq-q">Which licence should I choose?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Choose by how far you plan to take the song:</p>
+          <ul>
+            <li><b>Basic — ₹499 / $25:</b> MP3, 1 commercial song, up to 50K streams.</li>
+            <li><b>Premium — ₹999 / $50:</b> WAV + MP3, up to 250K streams, YouTube monetization.</li>
+            <li><b>Pro — ₹1,499 / $75:</b> WAV + MP3, up to 500K streams, monetized music video and commercial distribution.</li>
+            <li><b>Unlimited — ₹2,200 / $100:</b> WAV + MP3, unlimited streams and distribution. Still non-exclusive.</li>
+            <li><b>Exclusive — ₹3,000 / $150:</b> WAV + MP3, exclusive usage rights, unlimited streams and distribution, and the beat is removed from future sales.</li>
+          </ul>
+          <p>Stems are not included with any licence. The licence agreement you receive after purchase is the final record of your rights — please read it before releasing your song.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q2</span><span class="faq-q">Can I use a beat for free?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Yes — every beat has a free tagged MP3 download. You will hear “STONERRS on the beat” at the start and the end.</p>
+          <p>Free use is for <b>non-monetized YouTube use only</b>, with credit <b>Prod. by STONERRS</b>. For Spotify, an official release, or any monetized use, please buy a licence first.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q3</span><span class="faq-q">How do I pay?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>At checkout, prices in <b>₹ INR are paid by UPI</b> using the QR code or UPI ID shown, and prices in <b>$ USD are paid through Binance Pay</b> using the details shown.</p>
+          <p>After paying, upload your payment screenshot at checkout with your legal name (for the licence) and your Instagram username or email. Please check the amount and payment details carefully before sending, and for Binance use only the network shown at checkout — funds sent on another network may be lost.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q4</span><span class="faq-q">When and how will I receive my files?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Payment is verified manually. <b>Within 2 hours after verification</b>, your clean, untagged beat file and licence agreement are delivered through your order link and the contact you gave at checkout.</p>
+          <p>Basic includes an MP3. Premium and above include WAV + MP3. Please make sure your contact details are correct, and keep your order link safe.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q5</span><span class="faq-q">Can I register Content ID for my song?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p><span class="lime-b"><b>Only with an Exclusive licence.</b></span></p>
+          <p>Basic, Premium, Pro and Unlimited buyers must not register Content ID or claim the beat. Please keep Content ID switched off with your distributor, otherwise claims and strikes can affect other artists using the same beat.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q6</span><span class="faq-q">How should I credit STONERRS?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Credit is required on every release, free or paid:</p>
+          <p><b>Prod. by STONERRS</b></p>
+          <p>Please add it to your song title, description or credits wherever the platform allows.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q7</span><span class="faq-q">What if a beat sells exclusively after I buy it?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Your previously purchased non-exclusive licence <b>stays valid</b> under its terms. The beat is then removed from future sales, so no new licences are sold for it.</p>
+          <p>Beats marked <b>Sold Exclusively</b> in the store are no longer available for a new licence or free download.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q8</span><span class="faq-q">Can I get a refund?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Please preview the beat carefully before buying. Because beats are digital files, a completed purchase cannot usually be returned once the clean file and licence have been delivered.</p>
+          <p>If your payment was taken but your files were not delivered, or you received the wrong or a damaged file, please contact us with your order details. We will check the order and help resolve it, including re-delivering the correct file where needed. Any refund request is reviewed case by case — please contact us before releasing the song.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="faq-no">Q9</span><span class="faq-q">How does mixing &amp; mastering work?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
+        <div class="faq-a">
+          <p>Mixing &amp; mastering is <b>₹1,700 / $60 per song</b>. You can add it to a beat at checkout, or contact us if you only need mixing &amp; mastering.</p>
+          <p>After checkout, send us your raw vocals. We clean and tune the vocals, balance them with the beat, and master the song for streaming platforms. The delivery time and any revision details will be confirmed with you when you send your song, as they depend on the recording.</p>
+        </div>
+      </details>
+    </div>
+    <p class="faq-foot">Still not sure which licence fits your release? <a href="#contact">Contact STONERRS</a> before you buy — it is easier than fixing it after the song is out.</p>
   </section>
 
   </div><!-- /pricing view -->
