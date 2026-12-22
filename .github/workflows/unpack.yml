@@ -8,11 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cat site-part-* > site.zip
-          unzip -o site.zip
-          rm -f site-part-* site.zip
+          if ls site-part-* >/dev/null 2>&1; then cat site-part-* > site.zip; unzip -o site.zip; rm -f site-part-* site.zip; fi
+          for z in *.zip; do [ -e "$z" ] || continue; unzip -o "$z"; rm -f "$z"; done
           git config user.name "Bawa"
           git config user.email "xstonerrs@gmail.com"
           git add -A
-          git commit -m "Add beat preview clips" || echo "no changes"
+          git commit -m "Add SEO pages" || echo "no changes"
           git push
