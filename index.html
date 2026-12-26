@@ -1756,7 +1756,7 @@ img,canvas,video,svg{max-width:100%}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"STONERRS","url":"https://stonerrsbeats.github.io/","email":"xstonerrs@gmail.com","sameAs":["https://www.instagram.com/stonerrs_/","https://www.youtube.com/@STONERRS"]},{"@type":"WebSite","name":"STONERRS Beat Store","url":"https://stonerrsbeats.github.io/"}]}</script>
-<meta name="google-site-verification" content="jqCtEzH7Bh8EVfuIHObDO0DAB75Lqw1OlfRVXJqDVJk" /><style>@media(max-width:640px){.drawer-foot{padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}.drawer-foot .fine-note{display:none!important}.drawer-foot .btn{padding:13px 16px!important;font-size:15px}.drawer-foot .remove-btn{margin-top:4px!important;font-size:13px}}</style></head>
+<meta name="google-site-verification" content="jqCtEzH7Bh8EVfuIHObDO0DAB75Lqw1OlfRVXJqDVJk" /><style>@media(max-width:640px){.drawer-foot{padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}.drawer-foot .fine-note{display:none!important}.drawer-foot .btn{padding:13px 16px!important;font-size:15px}.drawer-foot .remove-btn{margin-top:4px!important;font-size:13px}}</style><style>@media(max-width:640px){.drawer-body{padding:12px 14px!important}.co-sec{padding:12px!important;margin-top:10px!important}.qr-box{padding:12px!important}.qr-real{width:min(132px,46vw)!important;height:min(132px,46vw)!important}.qr-box p{margin-top:8px!important;font-size:12px!important}.upi-id{margin-top:8px!important}.upi-name{margin-top:4px!important}.qr-box .btn{margin-top:10px!important;padding:12px!important}.totals{margin-top:10px!important}.totals .row{padding:6px 0!important;font-size:13.5px}.addon{padding:10px!important;margin-top:8px!important}.co-sec-head{margin-bottom:8px!important}.drawer-head{padding:12px 14px!important}}</style></head>
 <body>
 <div class="bg-fx" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div></div>
 <canvas id="particles" aria-hidden="true"></canvas>
@@ -2928,11 +2928,11 @@ function renderCheckout(body,foot){
      +'<p style="text-align:center"><b>Network: BSC · BNB Smart Chain (BEP20)</b><br><span style="word-break:break-all;font-size:13px">0x7e68ff07d8efadbe4405ce54c1b89b5da98fccbd</span><br><button type="button" class="btn btn-ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'0x7e68ff07d8efadbe4405ce54c1b89b5da98fccbd\');this.textContent=\'Copied ✓\'">Copy address</button></p>'
      +'<p class="fine-note">Account name: <b>Arvinder Singh</b>. Please send USDT on the <b>BSC (BEP20)</b> network only — funds sent on another network may be lost. Files are delivered within 2 hours after payment verification.</p>'
      +'<div class="paypal-soon"><div><b>PayPal</b><span>Card &amp; PayPal balance checkout is on the way.</span></div><span class="soon-pill">Coming soon</span></div></div>';
-  body.innerHTML='<div class="co-sec" style="margin-top:0"><div class="co-sec-head"><span class="co-num">1</span>'
+  var payStepHTML='<div class="co-sec" style="margin-top:0"><div class="co-sec-head"><span class="co-num">1</span>'
     +payPanel
     +'<div class="totals">'+lines
-    +'<div class="row grand"><span>Total</span><b>'+fmtHTML(cartTotal())+'</b></div></div></div>'
-    +'<div class="co-sec"><div class="co-sec-head"><span class="co-num">2</span>'
+    +'<div class="row grand"><span>Total</span><b>'+fmtHTML(cartTotal())+'</b></div></div></div>';
+  var uploadStepHTML='<div class="co-sec" style="margin-top:0"><div class="co-sec-head"><span class="co-num">2</span>'
     +'<h4>Upload payment <span class="serif-i">screenshot</span></h4></div>'
     +'<p class="co-sec-sub">Upload the screenshot here and submit — we get notified instantly with your order. <b>No screenshot, no verification.</b></p>'
     +'<input type="file" id="shotInput" accept="image/*" aria-label="Upload payment screenshot" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden">'
@@ -2948,12 +2948,24 @@ function renderCheckout(body,foot){
     +'<h4>Your <span class="serif-i">downloads</span></h4></div>'
     +'<p class="co-sec-sub">Locked for now. After your payment is verified, your clean beat file and licence agreement are delivered <b>within 2 hours</b>.</p>'
     +downloadsHTML()+'</div>';
+  if(!state.payDone){
+    body.innerHTML=payStepHTML;
+    foot.innerHTML='<button class="btn btn-lime" id="paidNextBtn">I have paid — next step →</button>'
+      +'<p class="fine-note">After paying, tap next step to upload your payment screenshot.</p>'
+      +'<button class="remove-btn" id="backBtn" style="display:block;margin:6px auto 0">← Back to cart</button>';
+    var pnb=$("#paidNextBtn");pnb.addEventListener("click",function(){state.payDone=true;renderDrawer();var db=$("#drawerBody");if(db)db.scrollTop=0;});
+    var bb0=$("#backBtn");if(bb0)bb0.addEventListener("click",function(){state.stage="cart";renderDrawer();});
+    var cp0=$("#copyUpi");if(cp0)cp0.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("8580636775@fam");cp0.textContent="Copied ✓";toast("UPI ID copied — 8580636775@fam");});
+    var mc0=$("#mixCheckCheckout");if(mc0)mc0.addEventListener("change",function(){state.mixAddon=mc0.checked;syncCartCount();renderDrawer();});
+    return;
+  }
+  body.innerHTML=uploadStepHTML;
   foot.innerHTML='<button class="btn btn-lime" id="submitShot"'+(state.shot?"":" disabled")+'>'
     +(state.shot?"Submit screenshot for verification":"Upload screenshot to continue")+'</button>'
     +(isINR()
       ?'<p class="fine-note">Pay to the UPI ID above, then send your screenshot for verification — your files are delivered after payment is verified.</p>'
       :'<p class="fine-note">Pay via Binance Pay, then send your screenshot for verification — your files are delivered after payment is verified.</p>')
-    +'<button class="remove-btn" id="backBtn" style="display:block;margin:6px auto 0">← Back to cart</button>';
+    +'<button class="remove-btn" id="backBtn" style="display:block;margin:6px auto 0">← Back to payment</button>';
   var mcc=$("#mixCheckCheckout");
   if(mcc)mcc.addEventListener("change",function(){
     var ln=$("#legalName"),bc=$("#buyerContact");
@@ -3018,7 +3030,7 @@ function renderCheckout(body,foot){
     }).catch(function(){btn.disabled=false;btn.textContent="Try again";
       toast("Your order could not be submitted. Please check your connection and try again, or contact @stonerrs_ on Instagram.");});
   });
-  $("#backBtn").addEventListener("click",function(){state.checkout=false;renderDrawer();});
+  $("#backBtn").addEventListener("click",function(){state.payDone=false;renderDrawer();var db=$("#drawerBody");if(db)db.scrollTop=0;});
 }
 
 function pollOrder(){
@@ -3081,7 +3093,7 @@ function renderDrawer(){
   if(rm)rm.addEventListener("click",function(){resetFlow();state.mixOnly=false;syncCartCount();renderDrawer();});
   var mc=$("#mixCheck");
   if(mc)mc.addEventListener("change",function(){resetFlow();state.mixAddon=mc.checked;syncCartCount();renderDrawer();});
-  $("#checkoutBtn").addEventListener("click",function(){state.checkout=true;renderDrawer();});
+  $("#checkoutBtn").addEventListener("click",function(){state.checkout=true;state.payDone=false;renderDrawer();});
 }
 function openDrawer(checkout){
   state.checkout=!!checkout;renderDrawer();
