@@ -2990,7 +2990,7 @@ function renderCheckout(body,foot){
     var ni=$("#legalName"); if(ni)state.legalName=ni.value.trim();
     if(state.legalName.length<2){toast("Please add your legal name for the licence.");if(ni){ni.style.borderColor="#ff4d4d";ni.focus();}return;}
     if(state.contact.length<3){toast("Please add your Instagram username or email so we can send your files.");if(ci)ci.focus();return;}
-    var btn=this;btn.disabled=true;btn.textContent="Submitting…";
+    var btn=this;btn.disabled=true;btn.textContent="Submitting your order…";
     submitOrder().then(function(){
       state.order={items:state.cart.map(function(i){return {beat:i.beat,lic:i.lic};}),
         mix:state.mixAddon||state.mixOnly,total:cartTotal(),at:new Date(),currency:state.currency};
@@ -2998,8 +2998,8 @@ function renderCheckout(body,foot){
       $("#drawerBody").scrollTop=0;
       toast("Screenshot submitted — payment verification has started.");
       pollOrder();
-    }).catch(function(){btn.disabled=false;btn.textContent="Submit screenshot for verification";
-      toast("Could not submit — please check your connection and try again, or message @stonerrs_.");});
+    }).catch(function(){btn.disabled=false;btn.textContent="Try again";
+      toast("Your order could not be submitted. Please check your connection and try again, or contact @stonerrs_ on Instagram.");});
   });
   $("#backBtn").addEventListener("click",function(){state.checkout=false;renderDrawer();});
 }
