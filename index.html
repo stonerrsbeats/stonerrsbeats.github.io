@@ -2949,7 +2949,6 @@ function renderCheckout(body,foot){
     ?'<h4>Pay by <span class="serif-i">UPI</span></h4></div>'
      +'<div class="qr-box"><div class="qr qr-real" id="dynQr"></div>'
      +'<p><b style="color:var(--ink)">Pay exactly '+fmtPayable()+' by UPI</b><br>The paise identify your payment for instant unlock — please pay this exact amount, not '+fmt(cartTotal())+'. Scan the QR (amount is filled in) or tap the pay button below. Check the name matches, then upload your payment screenshot.</p>'
-     +'<div class="upi-id"><code>8580636775@fam</code><button type="button" id="copyUpi">Copy UPI ID</button></div>'
      +'<div class="upi-name">Name: <b>SUJAL</b></div>'
      +'<a class="btn btn-lime" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="'+upiLink()+'">Pay '+fmtPayable()+' with UPI app</a>'
      +'<p class="fine-note" style="text-align:center;margin-top:8px">Opens your UPI app with the amount filled in.</p></div>'
