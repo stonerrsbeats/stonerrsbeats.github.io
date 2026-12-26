@@ -2988,7 +2988,7 @@ function renderCheckout(body,foot){
     if(!state.shot){toast("Please upload your payment screenshot first.");return;}
     var ci=$("#buyerContact"); if(ci)state.contact=ci.value.trim();
     var ni=$("#legalName"); if(ni)state.legalName=ni.value.trim();
-    if(state.legalName.length<2){toast("Please add your legal name for the licence.");if(ni)ni.focus();return;}
+    if(state.legalName.length<2){toast("Please add your legal name for the licence.");if(ni){ni.style.borderColor="#ff4d4d";ni.focus();}return;}
     if(state.contact.length<3){toast("Please add your Instagram username or email so we can send your files.");if(ci)ci.focus();return;}
     var btn=this;btn.disabled=true;btn.textContent="Submitting…";
     submitOrder().then(function(){
@@ -3447,6 +3447,7 @@ hero.addEventListener("focusout",function(){
 });
 })();
 </script>
+<script>window.addEventListener("error",function(e){try{if(window.goatcounter&&goatcounter.count){goatcounter.count({path:"/error/"+String(e.message||"unknown").slice(0,80),title:"JS error",event:true});}}catch(_){}});window.addEventListener("unhandledrejection",function(e){try{if(window.goatcounter&&goatcounter.count){goatcounter.count({path:"/error/promise",title:"JS error",event:true});}}catch(_){}});</script>
 <script data-goatcounter="https://stonerrsbeats.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 /* ---------- free-download email capture ---------- */
