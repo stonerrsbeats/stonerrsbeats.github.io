@@ -3081,7 +3081,7 @@ function pollOrder(){
   if(!state.orderCode)return;
   fetchOrderStatus(state.orderCode).then(function(st){
     if(st){state.orderStatus=st;if(state.stage==="verifying")renderDrawer();}
-    if(!st||st.status!=="unlocked")setTimeout(pollOrder,15000);
+    if(!st||st.status!=="unlocked")setTimeout(pollOrder,5000);
   });
 }
 function renderDrawer(){
