@@ -1408,6 +1408,8 @@ h1 .lime{color:var(--lime);-webkit-text-fill-color:var(--lime)}
 .eq-live i{height:8px}
 .pricing-giant{font-size:clamp(44px,13vw,120px)!important;width:auto!important;left:auto!important;transform:none!important;text-align:center;color:#F7F7F2!important;background:none!important;-webkit-background-clip:initial!important}
 .lic-card{background:#101012!important;color:#F7F7F2}
+.marquee{display:none!important}
+.proof-grid,.proof-card{display:none!important}
 </style>
 </head>
 <body>
@@ -1502,14 +1504,6 @@ h1 .lime{color:var(--lime);-webkit-text-fill-color:var(--lime)}
       <div class="ink-vinyl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5" opacity=".5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg></div>
     </div>
   </div>
-
-  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
-  <section class="proof-strip" aria-label="Recent STONERRS sales and proof"><div class="wrap proof-grid">
-    <div class="proof-item"><b>Sold Exclusively</b><span>“MIND GARDEN” — collaboration with Shamann &amp; 30ml. Licence no longer available.</span></div>
-    <div class="proof-item"><b>12 Licences Sold</b><span>Verified sales in India &amp; abroad — clean files + licence agreements delivered.</span></div>
-    <div class="proof-item"><b>137K+ Plays</b><span>“STREETS TALK” on YouTube — the STONERRS catalogue is already being heard.</span></div>
-    <div class="proof-item"><b>Buy 2, Get 1 Free</b><span>Add any 3 non-exclusive licences to cart — the lowest-priced licence is free.</span></div>
-  </div></section>
 
 
   <section class="free-pack wrap" id="free-pack" aria-label="Free STONERRS beat pack">
@@ -2009,7 +2003,7 @@ function renderMarquee(){
   var words=["Boom Bap","Trap","Drill","Melodic","Desi","Mixing & Mastering",
     "Licences from "+fmt(priceOf(LICENCES[0])),"Prod. by STONERRS"];
   var half=words.map(function(w){return "<span>"+w+" <i>✦</i></span>";}).join("");
-  $("#marquee").innerHTML=half;
+  var mq=$("#marquee"); if(mq) mq.innerHTML=half;
 }
 
 /* ---------- stat numbers (static) ---------- */
