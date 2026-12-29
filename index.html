@@ -54,7 +54,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(5,5,5,.84);border-bottom
 .cart-btn:hover{border-color:var(--lime)}
 .cart-count{background:var(--lime);color:var(--lime-ink);font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;min-width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 @media(max-width:920px){.nav-links{display:none}.cart-btn{margin-left:auto}}
-@media(max-width:480px){.logo{font-size:19px}.nav{gap:12px}.cart-btn{padding:0 13px}}
+@media(max-width:480px){.logo{font-size:17px;gap:7px}.logo .disc{width:28px;height:28px}.nav{gap:8px}.cart-btn{padding:0 10px;gap:6px;flex:none}.menu-btn{width:40px;height:40px}}
 
 
 .menu-overlay{position:fixed;inset:0;background:rgba(5,5,5,.72);z-index:90;opacity:0;pointer-events:none}
@@ -345,7 +345,7 @@ footer{margin-top:0;border-top:1px solid var(--line);padding:34px 0 calc(34px + 
 .addon span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}
 .addon .amt{margin-left:auto;color:var(--lime);font-weight:800;white-space:nowrap}
 .totals{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:flex;flex-direction:column;gap:9px}
-.totals .row{display:flex;justify-content:space-between;color:var(--muted);font-size:14.5px}
+.totals .row{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:14.5px}.totals .row>*:last-child{text-align:right}
 .totals .row.grand{color:var(--ink);font-size:18px;font-weight:800}
 .totals .row.grand b{color:var(--lime);font-family:"Archivo","Inter",sans-serif;font-weight:400;font-size:24px;letter-spacing:.03em}
 .drawer-foot{padding:18px 22px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--line)}
@@ -782,7 +782,7 @@ header{background:rgba(5,5,5,.84)}
 .upload-ico svg{width:26px;height:26px}
 .upload-box b{display:block;font-size:15.5px}
 .upload-box span{display:block;color:var(--muted);font-size:13px;line-height:1.55;margin-top:5px}
-.upload-browse{display:inline-block;margin-top:14px;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:13.5px;border-radius:999px;padding:11px 22px}
+.upload-box .upload-browse{display:inline-block;margin-top:14px;background:var(--lime);color:#050505!important;font-weight:800;font-size:13.5px;border-radius:999px;padding:11px 22px}
 .shot-preview{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--panel)}
 .shot-preview img{display:block;width:100%;max-height:240px;object-fit:contain;background:#050505}
 .shot-meta{display:flex;align-items:center;gap:10px;padding:13px 15px;flex-wrap:wrap}
@@ -1192,7 +1192,7 @@ header{background:rgba(5,5,5,.88);border-bottom:1px solid rgba(198,255,0,.22)}
 .proof-item span{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
 .bundle-banner{border:1px solid rgba(198,255,0,.55);background:rgba(198,255,0,.08);border-radius:16px;padding:16px 18px;margin:18px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .bundle-banner b{color:var(--lime);font-size:18px}.bundle-banner span{color:var(--muted);font-size:14px;line-height:1.5}
-.bundle-pill{background:var(--lime);color:var(--lime-ink);font-weight:900;border-radius:999px;padding:8px 13px;font-size:13px;white-space:nowrap}
+.bundle-banner .bundle-pill{background:var(--lime);color:#050505!important;font-weight:900;border-radius:999px;padding:8px 13px;font-size:13px;white-space:nowrap}
 .row.discount span,.row.discount b{color:var(--lime)}
 .email-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72)}
 .email-modal.open{display:flex}
@@ -2022,7 +2022,7 @@ function countUpStats(){
 
 /* ---------- audio preview: real tagged MP3 ---------- */
 var player=new Audio();
-player.preload="none";
+player.preload="auto";
 function stopPreview(){
   player.pause();
   state.playing=null;state.paused=false;syncPlayUI();
@@ -2035,10 +2035,11 @@ function togglePreview(beat){
   }
   state.playing=beat.id;state.paused=false;
   recordEvent("play",null,beat);
+  delete player.dataset.retried;
   player.src=beatFile(beat);
-  player.currentTime=0;
+  player.load();
   var p=player.play();
-  if(p&&p.catch)p.catch(function(){toast("Preview could not load — check your connection and try again.");});
+  if(p&&p.catch)p.catch(function(){if(state.playing===beat.id&&player.paused){state.paused=true;syncPlayUI();}toast("Preview could not load — tap play again.");});
   syncPlayUI();
   toast("▶ "+beat.title+" — tagged preview · "+beat.genre);
 }
@@ -2049,7 +2050,10 @@ player.addEventListener("timeupdate",function(){
 });
 player.addEventListener("ended",function(){stopPreview();});
 player.addEventListener("error",function(){
-  if(state.playing)toast("Preview could not load — check your connection and try again.");
+  if(!state.playing)return;
+  if(!player.dataset.retried){player.dataset.retried="1";var b=beatById(state.playing);if(b){player.src=beatFile(b)+"?r=1";var p=player.play();if(p&&p.catch)p.catch(function(){});return;}}
+  toast("Preview could not load — check your connection and try again.");
+  state.playing=null;state.paused=false;syncPlayUI();
 });
 function syncPlayUI(){
   document.querySelectorAll(".beat").forEach(function(el){
@@ -2088,7 +2092,7 @@ function filteredBeats(){
 }
 function renderBeats(){
   var list=filteredBeats(),box=$("#beatList");
-  $("#resultCount").innerHTML="Showing <b>"+list.length+"</b> of "+BEATS.length+" beats"+
+  $("#resultCount").innerHTML="Showing <b>"+Math.min(state.limit,list.length)+"</b> of "+list.length+" beats"+
     (state.genre!=="All"?" · "+state.genre:"")+
     (Object.keys(state.saved).filter(function(k){return state.saved[k];}).length
       ?" · ♥ "+Object.keys(state.saved).filter(function(k){return state.saved[k];}).length+" saved":"");
@@ -2549,7 +2553,7 @@ function renderCheckout(body,foot){
     +'<div class="row"><span>Licence total</span><b>'+fmt(cartTotal())+'</b></div><div class="row grand"><span>Pay exactly</span><b>'+fmtPayable()+'</b></div></div></div>';
   var uploadStepHTML='<div class="co-sec" style="margin-top:0"><div class="co-sec-head"><span class="co-num">2</span>'
     +'<h4>Upload payment <span class="serif-i">screenshot</span></h4></div>'
-    +'<p class="co-sec-sub">Upload the screenshot here and submit — we get notified instantly with your order. <b>Upload your screenshot and submit — your payment is matched to this order automatically.</b></p>'
+    +'<p class="co-sec-sub">Upload your payment screenshot and submit — <b>your payment is matched to this order automatically.</b></p>'
     +'<input type="file" id="shotInput" accept="image/*" aria-label="Upload payment screenshot" style="position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden">'
     +uploadHTML
     +'<label for="legalName" style="display:block;margin-top:16px;font-weight:700">Your legal name (for the licence)</label>'
