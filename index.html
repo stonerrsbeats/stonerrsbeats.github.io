@@ -2578,7 +2578,7 @@ function renderCheckout(body,foot){
       +'<p class="fine-note">After paying, tap next step to upload your payment screenshot.</p>'
       +'<button class="remove-btn" id="backBtn" style="display:block;margin:6px auto 0">← Back to cart</button>';
     var pnb=$("#paidNextBtn");pnb.addEventListener("click",function(){state.payDone=true;renderDrawer();var db=$("#drawerBody");if(db)db.scrollTop=0;});
-    var bb0=$("#backBtn");if(bb0)bb0.addEventListener("click",function(){state.stage="cart";renderDrawer();});
+    var bb0=$("#backBtn");if(bb0)bb0.addEventListener("click",function(){state.checkout=false;state.payDone=false;renderDrawer();var db=$("#drawerBody");if(db)db.scrollTop=0;});
     var dq=$("#dynQr");if(dq){var svg=dynamicQrHTML();if(svg)dq.innerHTML=svg;}
     var cp0=$("#copyUpi");if(cp0)cp0.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText("8580636775@fam");cp0.textContent="Copied ✓";toast("UPI ID copied — 8580636775@fam");});
     var mc0=$("#mixCheckCheckout");if(mc0)mc0.addEventListener("change",function(){state.mixAddon=mc0.checked;syncCartCount();renderDrawer();});
