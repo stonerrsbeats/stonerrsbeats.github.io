@@ -1621,7 +1621,7 @@ h1 .lime{color:var(--lime);-webkit-text-fill-color:var(--lime)}
       <div class="step reveal"><div class="n">1</div><h3>Press play</h3><p>Preview all 125+ beats right here — tagged preview, plus a free tagged MP3 download on every beat.</p></div>
       <div class="step reveal d1"><div class="n">2</div><h3>Choose your licence</h3><p id="stepLicence">Basic ₹499 to Exclusive ₹3,000. The price updates live — what you see is what you pay.</p></div>
       <div class="step reveal d2"><div class="n">3</div><h3>Pay &amp; send screenshot</h3><p id="stepPay">Checkout shows a UPI QR. Pay, then upload your payment screenshot right here — no account needed.</p></div>
-      <div class="step reveal d3"><div class="n">4</div><h3>Files delivered</h3><p>Payment is verified automatically. Within 1 minute of payment verification, your clean beat file and licence agreement unlock instantly.</p></div>
+      <div class="step reveal d3"><div class="n">4</div><h3>Files delivered</h3><p>Payment is verified automatically. Within 15 minutes of payment verification, your clean beat file and licence agreement unlock instantly.</p></div>
     </div>
   </section>
 
@@ -1666,7 +1666,7 @@ h1 .lime{color:var(--lime);-webkit-text-fill-color:var(--lime)}
       <details class="faq-item">
         <summary><span class="faq-no">Q4</span><span class="faq-q">When and how will I receive my files?</span><span class="faq-icon" aria-hidden="true">+</span></summary>
         <div class="faq-a">
-          <p>Payment is verified automatically. <b>Within 1 minute after payment verification</b>, your clean, untagged beat file and licence agreement unlock instantly through your order link.</p>
+          <p>Payment is verified automatically. <b>Within 15 minutes after payment verification</b>, your clean, untagged beat file and licence agreement unlock instantly through your order link.</p>
           <p>Basic includes an MP3. Premium and above include WAV + MP3. Please make sure your contact details are correct, and keep your order link safe.</p>
         </div>
       </details>
@@ -2380,7 +2380,7 @@ function downloadsHTML(){
     cards+='<div class="dl-card locked"><div class="dl-top">'
       +'<span class="dl-ico" aria-hidden="true">'+ICONS.lock+'</span>'
       +'<div class="dl-txt"><h5>Beat File</h5><p>'
-      +esc(titles)+" · "+esc(formats)+"<br>Clean, untagged file — unlocks within 1 minute after payment verification."
+      +esc(titles)+" · "+esc(formats)+"<br>Clean, untagged file — unlocks within 15 minutes after payment verification."
       +'</p></div>'+pill+'</div>'
       +'<button class="dl-btn" disabled aria-disabled="true">'
       +ICONS.lock+"Locked — waiting for verification"
@@ -2393,7 +2393,7 @@ function downloadsHTML(){
   cards+='<div class="dl-card locked"><div class="dl-top">'
     +'<span class="dl-ico" aria-hidden="true">'+ICONS.lock+'</span>'
     +'<div class="dl-txt"><h5>Licence Agreement</h5><p>'+licSub+"<br>"
-    +"Delivered with your beat file — unlocks within 1 minute after payment verification."
+    +"Delivered with your beat file — unlocks within 15 minutes after payment verification."
     +'</p></div>'+pill+'</div>'
     +'<button class="dl-btn" disabled aria-disabled="true">'
     +ICONS.lock+"Locked — waiting for verification"
@@ -2415,8 +2415,8 @@ function statusStepsHTML(){
     +(un
       ?'<li class="done"><span class="st-dot">'+ICONS.check+'</span><span class="st-txt"><b>Payment Confirmed</b><span>Your payment has been successfully confirmed.</span></span></li>'
        +'<li class="done"><span class="st-dot">'+ICONS.check+'</span><span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement are ready below.</span></span></li>'
-      :'<li class="current"><span class="st-dot"><span class="mini-spin" aria-hidden="true"></span></span><span class="st-txt"><b>Payment verifying</b><span>Your payment is verified automatically — usually within 1 minute.</span></span></li>'
-       +'<li class="todo"><span class="st-dot">'+ICONS.lock+'</span><span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement unlock within 1 minute after payment verification.</span></span></li>')
+      :'<li class="current"><span class="st-dot"><span class="mini-spin" aria-hidden="true"></span></span><span class="st-txt"><b>Payment verifying</b><span>Your payment is verified automatically — usually within 15 minutes.</span></span></li>'
+       +'<li class="todo"><span class="st-dot">'+ICONS.lock+'</span><span class="st-txt"><b>Files delivered</b><span>Your clean beat file and licence agreement unlock within 15 minutes after payment verification.</span></span></li>')
     +'</ol>';
 }
 
@@ -2476,7 +2476,7 @@ function notifyOrder(){
     fd.append("buyer_contact",state.contact);
     fd.append("order",lines.join("\n"));
     fd.append("total",fmtPayable()+" ("+state.currency+")");
-    fd.append("message","A buyer submitted a payment screenshot on stonerrsbeats.github.io.\n\nBuyer contact (Instagram or email): "+state.contact+"\nOrder:\n"+lines.join("\n")+"\nTotal: "+fmtPayable()+"\n\nVerify the payment, then unlock the clean file + licence for the buyer above within 1 minute.");
+    fd.append("message","A buyer submitted a payment screenshot on stonerrsbeats.github.io.\n\nBuyer contact (Instagram or email): "+state.contact+"\nOrder:\n"+lines.join("\n")+"\nTotal: "+fmtPayable()+"\n\nVerify the payment, then unlock the clean file + licence for the buyer above within 15 minutes.");
     fd.append("attachment",file,file.name);
     fetch("https://formsubmit.co/xstonerrs@gmail.com",{method:"POST",body:fd,mode:"no-cors"}).catch(function(){});
   }catch(e){}
@@ -2503,18 +2503,18 @@ function renderCheckout(body,foot){
       +(un?'<h4 class="verify-title">Payment <span class="serif-i">Successful</span></h4>'
           +'<p class="verify-msg">Payment verified — your clean beat file and licence agreement are <b class="lime-b">unlocked</b> below.</p>'
         :'<h4 class="verify-title">Payment is being <span class="serif-i">verified</span></h4>'
-          +'<p class="verify-msg">Screenshot received — payment is verified automatically, and <b class="lime-b">within 1 minute</b> your clean beat file and licence agreement unlock on your order link.</p>')
+          +'<p class="verify-msg">Screenshot received — payment is verified automatically, and <b class="lime-b">within 15 minutes</b> your clean beat file and licence agreement unlock on your order link.</p>')
       +shotChipHTML()+orderLinkHTML()+'</div>'
       +statusStepsHTML()
       +'<div class="co-sec"><div class="co-sec-head"><span class="co-num" aria-hidden="true">'+(un?ICONS.check:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>')+'</span>'
       +'<h4>Your <span class="serif-i">downloads</span></h4></div>'
       +(un?'<p class="co-sec-sub">Unlocked — download your files now.</p>'
-          :'<p class="co-sec-sub">Locked while payment is being verified. Your files unlock <b>within 1 minute</b> after payment verification.</p>')
+          :'<p class="co-sec-sub">Locked while payment is being verified. Your files unlock <b>within 15 minutes</b> after payment verification.</p>')
       +downloadsHTML()+'</div>'
       +(un?'':'<button class="remove-btn" id="reuploadBtn" style="display:block;margin:18px auto 0">← Upload a different screenshot</button>');
     foot.innerHTML='<a class="btn btn-lime" href="https://www.instagram.com/stonerrs_/" target="_blank" rel="noopener">Message us on Instagram</a>'
       +(un?'<p class="fine-note">Thank you for your order. Keep your order link safe — your downloads stay available there. Need help? Message @stonerrs_ on Instagram.</p>'
-          :'<p class="fine-note">Verification is automatic. Your clean beat file and licence agreement unlock within 1 minute after payment is verified. Need help? Message @stonerrs_ on Instagram.</p>');
+          :'<p class="fine-note">Verification is automatic. Your clean beat file and licence agreement unlock within 15 minutes after payment is verified. Need help? Message @stonerrs_ on Instagram.</p>');
     var rb=$("#reuploadBtn");if(rb)rb.addEventListener("click",function(){state.stage="pay";renderDrawer();});
     return;
   }
@@ -2544,19 +2544,19 @@ function renderCheckout(body,foot){
   var payPanel=isINR()
     ?'<h4>Pay by <span class="serif-i">UPI</span></h4></div>'
      +'<div class="qr-box"><div class="qr qr-real" id="dynQr"></div>'
-     +'<p><b style="color:var(--ink)">Pay exactly '+fmtPayable()+' by UPI</b><br>The paise match your payment to your order so your files unlock automatically within 1 minute — please pay this exact amount, not '+fmt(cartTotal())+'. Scan the QR (amount is filled in) or tap the pay button below. Check the name matches, then upload your payment screenshot.</p>'
+     +'<p><b style="color:var(--ink)">Pay exactly '+fmtPayable()+' by UPI</b><br>The paise match your payment to your order so your files unlock automatically within 15 minutes — please pay this exact amount, not '+fmt(cartTotal())+'. Scan the QR (amount is filled in) or tap the pay button below. Check the name matches, then upload your payment screenshot.</p>'
      +'<div class="upi-name">Name: <b>SUJAL</b></div>'
      +'<a class="btn btn-lime" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="'+upiLink()+'">Pay '+fmtPayable()+' with UPI app</a>'
      +'<p class="fine-note" style="text-align:center;margin-top:8px">Opens your UPI app with the amount filled in.</p></div>'
     :'<h4>Pay with <span class="serif-i">Binance Pay</span></h4></div>'
      +'<div class="qr-box"><div class="binance-mark" aria-hidden="true">'+binanceSVG()+'</div>'
      +'<div class="pay-amount">'+fmtPayable()+'</div>'
-     +'<p><b style="color:var(--ink)">Pay exactly '+fmtPayable()+' in USDT via Binance</b><br>The cents match your payment to your order so your files unlock automatically within 1 minute — please send this exact amount in USDT, not '+fmt(cartTotal())+'. Scan the QR (amount is filled in) or copy the address below, then upload your payment screenshot.</p>'
+     +'<p><b style="color:var(--ink)">Pay exactly '+fmtPayable()+' in USDT via Binance</b><br>The cents match your payment to your order so your files unlock automatically within 15 minutes — please send this exact amount in USDT, not '+fmt(cartTotal())+'. Scan the QR (amount is filled in) or copy the address below, then upload your payment screenshot.</p>'
      +binanceQrHTML()
      +'<a class="btn btn-lime" style="display:block;text-align:center;margin-top:14px;text-decoration:none" href="'+usdtLink()+'">Pay '+fmtPayable()+' with wallet app</a>'
      +'<p class="fine-note" style="text-align:center;margin-top:8px">Opens your wallet app with the amount filled in. If your app does not fill it, copy the address below and send the exact amount.</p>'
      +'<p style="text-align:center"><b>Network: BSC · BNB Smart Chain (BEP20)</b><br><span style="word-break:break-all;font-size:13px">0x7e68ff07d8efadbe4405ce54c1b89b5da98fccbd</span><br><button type="button" class="btn btn-ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'0x7e68ff07d8efadbe4405ce54c1b89b5da98fccbd\');this.textContent=\'Copied ✓\'">Copy address</button></p>'
-     +'<p class="fine-note">Account name: <b>Arvinder Singh</b>. Please send USDT on the <b>BSC (BEP20)</b> network only — funds sent on another network may be lost. Files unlock within 1 minute after payment verification.</p>'
+     +'<p class="fine-note">Account name: <b>Arvinder Singh</b>. Please send USDT on the <b>BSC (BEP20)</b> network only — funds sent on another network may be lost. Files unlock within 15 minutes after payment verification.</p>'
      +'</div>';
   var payStepHTML='<div class="co-sec" style="margin-top:0"><div class="co-sec-head"><span class="co-num">1</span>'
     +payPanel
@@ -2576,7 +2576,7 @@ function renderCheckout(body,foot){
     +'</div>'
     +'<div class="co-sec"><div class="co-sec-head"><span class="co-num">3</span>'
     +'<h4>Your <span class="serif-i">downloads</span></h4></div>'
-    +'<p class="co-sec-sub">Locked for now. After your payment is verified, your clean beat file and licence agreement unlock <b>within 1 minute</b>.</p>'
+    +'<p class="co-sec-sub">Locked for now. After your payment is verified, your clean beat file and licence agreement unlock <b>within 15 minutes</b>.</p>'
     +downloadsHTML()+'</div>';
   if(!state.payDone){
     body.innerHTML=payStepHTML;
@@ -2708,7 +2708,7 @@ function renderDrawer(){
     +'<div class="totals"><div class="row"><span>Subtotal</span><b>'+fmt(cartSubtotal())+'</b></div>'
     +(bundleDiscount()?'<div class="row discount"><span>Buy 2, Get 1 Free bundle</span><b>−'+fmt(bundleDiscount())+'</b></div>':"")
     +(!bundleDiscount()&&state.cart.filter(function(i){return i.lic!=="exclusive";}).length===2?'<div class="row discount"><span>Add 1 more non-exclusive beat</span><b>3rd licence free</b></div>':"")
-    +'<div class="row"><span>Delivery</span><span>Unlocks within 1 minute after payment verification</span></div>'
+    +'<div class="row"><span>Delivery</span><span>Unlocks within 15 minutes after payment verification</span></div>'
     +'<div class="row grand"><span>Total</span><b>'+fmt(cartTotal())+'</b></div></div>';
   foot.innerHTML='<button class="btn btn-lime" id="checkoutBtn">Checkout · '+fmt(cartTotal())+'</button>'
     +'<p class="fine-note">Pay by '+(isINR()?"UPI":"Binance Pay")+' at checkout — your files are delivered after payment verification.</p>';
